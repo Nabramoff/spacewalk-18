@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testing new AI models on the Spacewalk-18 benchmark · Nathan Abramoff</title>
+  <meta name="description" content="Rerunning Brown University&#x27;s Spacewalk-18 video benchmark on six newer models from Anthropic, OpenAI and Google. Can they tell what&#x27;s happening on an ISS spacewalk?">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://nabramoff.github.io/spacewalk-18/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Nathan Abramoff">
+  <meta property="og:title" content="Testing new AI models on the Spacewalk-18 benchmark">
+  <meta property="og:description" content="Rerunning Brown University&#x27;s Spacewalk-18 video benchmark on six newer models from Anthropic, OpenAI and Google. Can they tell what&#x27;s happening on an ISS spacewalk?">
+  <meta property="og:url" content="https://nabramoff.github.io/spacewalk-18/">
+  <meta property="og:image" content="https://nabramoff.github.io/spacewalk-18/images/frames-question-0.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@natabr75">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="frame">
+    <nav class="topbar" aria-label="Back to the site">
+      <a href="https://www.nathanabramoff.dev/">← Nathan Abramoff</a>
+      <span class="sep" aria-hidden="true">///</span>
+      <a href="https://www.nathanabramoff.dev/projects/">Projects</a>
+    </nav>
+    <main id="main" class="main">
+      <article class="post">
+        <header class="post-head">
+          <p class="post-meta"><span>Project</span><span class="sep" aria-hidden="true">///</span><time datetime="2026-11-19">19 Nov 2026</time><span class="sep" aria-hidden="true">///</span><span class="building">Building</span></p>
+          <h1 class="post-title">Testing new AI models on the Spacewalk-18 benchmark</h1>
+          <p class="post-summary">Rerunning Brown University&#x27;s Spacewalk-18 video benchmark on six newer models from Anthropic, OpenAI and Google. Can they tell what&#x27;s happening on an ISS spacewalk?</p>
+        </header>
+        <div class="prose">
+<p>Eventually I want to know whether video of astronauts doing maintenance on the ISS could help teach robots to do the same work on spacecraft. That&rsquo;s a long way off. The first question is simpler: do current AI models even understand what&rsquo;s happening in the footage?</p>
+<p><a href="https://brown-palm.github.io/Spacewalk-18/" target="_blank" rel="noopener">Spacewalk-18</a> was built for exactly that question by Zitian Tang, Rohan Myer Krishnan, Zhiqiu Yu and Chen Sun at Brown University (<a href="https://arxiv.org/abs/2311.18773" target="_blank" rel="noopener">paper</a>, WACV 2026). It&rsquo;s 18 NASA spacewalk broadcasts from 2019 to 2023, annotated step by step, with tasks and a public scoring script. The benchmark, the questions and the answer key are all their work. Their paper tested GPT-5. All I did was run the same test on six newer models: a higher-priced and a lower-priced model from each of Anthropic, OpenAI and Google.</p>
+<h2 id="the-test">The test</h2>
+<p>376 multiple-choice questions, drawn from six of the broadcasts. Each question covers a one-hour stretch of a spacewalk. The model sees 32 still frames spaced evenly across that hour, the question and four choices, and answers with a single letter. No audio, no transcript, no tools.</p>
+<p>A typical question: <em>&ldquo;Which of the following tasks happens while the astronaut is at the P6?&rdquo;</em> The four choices are steps from the procedure, like repositioning a foot restraint or moving back inboard.</p>
+<figure>
+  <img src="images/frames-question-0.jpg" alt="A grid of 32 frames from a February 2021 spacewalk broadcast: helmet-camera views of the station's truss, astronauts in white suits, the robotic arm, and Mission Control." />
+  <figcaption>Fig. 1 - Everything a model gets for one question: 32 frames from one hour of the February 28, 2021 spacewalk, read left to right, top to bottom.</figcaption>
+</figure>
+
+<p>It&rsquo;s harder than it looks. Helmet cameras swing around, the station spends a big part of every 90-minute orbit in darkness, and the broadcast cuts to Mission Control without warning. Seven of the 32 frames in Fig. 1 show either Mission Control or almost nothing.</p>
+<h2 id="results">Results</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Correct</th>
+<th>Accuracy</th>
+<th>Cost of the run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini 4 Neon</td>
+<td>254 / 376</td>
+<td>67.6%</td>
+<td>$29</td>
+</tr>
+<tr>
+<td>GPT-6.1 Sol, max reasoning</td>
+<td>237 / 376</td>
+<td>63.0%</td>
+<td>$19</td>
+</tr>
+<tr>
+<td>Gemini 4 Hydrogen</td>
+<td>221 / 376</td>
+<td>58.8%</td>
+<td>$14</td>
+</tr>
+<tr>
+<td>GPT-6.1 Terra</td>
+<td>203 / 376</td>
+<td>54.0%</td>
+<td>$7</td>
+</tr>
+<tr>
+<td>Claude Opus 5.5</td>
+<td>200 / 376</td>
+<td>53.2%</td>
+<td>$30</td>
+</tr>
+<tr>
+<td>GPT-6.1 Sol</td>
+<td>187 / 376</td>
+<td>49.7%</td>
+<td>$14</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>154 / 376</td>
+<td>41.0%</td>
+<td>$15</td>
+</tr>
+<tr>
+<td>GPT-5 (from the paper)</td>
+<td></td>
+<td>46.5%</td>
+<td></td>
+</tr>
+<tr>
+<td>Random guessing</td>
+<td></td>
+<td>25%</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>All six ran with medium reasoning effort, the same 16,000-token output budget, and the same 32 JPEG frames per question at 1280×720, extracted once and shared byte for byte. The paper used smaller 640×360 frames, which made little difference for most models (<a href="#matching-the-papers-setup">below</a>). None refused a question or gave an answer that couldn&rsquo;t be read. The extra Sol row is a rerun at its highest reasoning setting, explained <a href="#does-thinking-longer-help">below</a>.</p>
+<p>At medium reasoning, Gemini 4 Neon is the clear leader, about 14 points ahead of the best model from the other two companies. The other surprise is GPT-6.1 Terra, the cheapest model I tested, which tied Claude Opus 5.5, the most expensive, for about a quarter of the price.</p>
+<p>A few points&rsquo; lead doesn&rsquo;t mean much on its own, so for each pair I looked only at the questions where exactly one of the two models was right. If two models were equally good, those should split roughly evenly.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Only the first right</th>
+<th>Only the second right</th>
+<th>Chance of a split this lopsided if equal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neon vs Opus</td>
+<td>82</td>
+<td>28</td>
+<td>under 0.1%</td>
+</tr>
+<tr>
+<td>Neon vs Terra</td>
+<td>87</td>
+<td>36</td>
+<td>under 0.1%</td>
+</tr>
+<tr>
+<td>Neon vs Hydrogen</td>
+<td>57</td>
+<td>24</td>
+<td>under 0.1%</td>
+</tr>
+<tr>
+<td>Hydrogen vs Opus</td>
+<td>68</td>
+<td>47</td>
+<td>6%</td>
+</tr>
+<tr>
+<td>Hydrogen vs Terra</td>
+<td>58</td>
+<td>40</td>
+<td>9%</td>
+</tr>
+<tr>
+<td>Opus vs Terra</td>
+<td>50</td>
+<td>53</td>
+<td>84%</td>
+</tr>
+<tr>
+<td>Sol vs Terra</td>
+<td>38</td>
+<td>54</td>
+<td>12%</td>
+</tr>
+<tr>
+<td>Opus vs Sonnet</td>
+<td>87</td>
+<td>41</td>
+<td>under 0.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>So at medium, Neon is genuinely ahead. Hydrogen is probably next, though its lead over Opus and Terra could still be luck. Opus, Terra and Sol are bunched together, and Sonnet is clearly last.</p>
+<p>Across the six medium runs, 69 questions were answered correctly by every model and 54 by none.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>Qs</th>
+<th>Neon</th>
+<th>Hyd.</th>
+<th>Terra</th>
+<th>Opus</th>
+<th>Sol</th>
+<th>Son.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before or after another task</td>
+<td>120</td>
+<td>82%</td>
+<td>71%</td>
+<td>59%</td>
+<td>63%</td>
+<td>53%</td>
+<td>41%</td>
+</tr>
+<tr>
+<td>At a given location</td>
+<td>105</td>
+<td>58%</td>
+<td>48%</td>
+<td>50%</td>
+<td>46%</td>
+<td>47%</td>
+<td>45%</td>
+</tr>
+<tr>
+<td>When a task happened</td>
+<td>67</td>
+<td>64%</td>
+<td>66%</td>
+<td>63%</td>
+<td>46%</td>
+<td>52%</td>
+<td>43%</td>
+</tr>
+<tr>
+<td>Order of tasks</td>
+<td>57</td>
+<td>54%</td>
+<td>42%</td>
+<td>42%</td>
+<td>47%</td>
+<td>44%</td>
+<td>35%</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>27</td>
+<td>78%</td>
+<td>67%</td>
+<td>48%</td>
+<td>67%</td>
+<td>52%</td>
+<td>33%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Among the medium runs, Neon&rsquo;s lead is widest on relating one task to another: 82%, against 63% for the best non-Google model. It is the only one above 50% on the order of steps. Every model finds &ldquo;where did this happen&rdquo; hard. Neon also did best on every one of the six spacewalks, from 61% on the hardest to 81% on the easiest.</p>
+<h2 id="does-thinking-longer-help">Does thinking longer help?</h2>
+<p>&ldquo;Medium&rdquo; doesn&rsquo;t mean the same thing at each company. At medium, the Gemini models thought for about 2,700 to 3,100 tokens per question, Opus for about 300 and the GPT models for about 100. To see how much that matters, I reran GPT-6.1 Sol at max, OpenAI&rsquo;s highest reasoning setting. It then thought for about 3,000 tokens per question, roughly as much as Gemini, with everything else unchanged.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Only the first right</th>
+<th>Only the second right</th>
+<th>Chance of a split this lopsided if equal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sol max vs Sol medium</td>
+<td>79</td>
+<td>29</td>
+<td>under 0.1%</td>
+</tr>
+<tr>
+<td>Sol max vs Opus</td>
+<td>73</td>
+<td>36</td>
+<td>under 0.1%</td>
+</tr>
+<tr>
+<td>Sol max vs Hydrogen</td>
+<td>60</td>
+<td>44</td>
+<td>14%</td>
+</tr>
+<tr>
+<td>Neon vs Sol max</td>
+<td>54</td>
+<td>37</td>
+<td>9%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sol jumped from 49.7% to 63.0%, from the middle of the pack to second place, for about $5 more. The biggest gains were on relating one task to another (53% to 72%) and the order of tasks (44% to 56%, the best of any run). At max it&rsquo;s clearly ahead of Opus and Terra, and close enough to Neon that the remaining gap could be luck.</p>
+<p>So a large part of Gemini&rsquo;s lead at medium was thinking time, not better eyesight. I haven&rsquo;t rerun Opus or Terra at their highest settings yet, so they may move up too.</p>
+<h2 id="matching-the-papers-setup">Matching the paper&rsquo;s setup</h2>
+<p>After the first results went up, the paper&rsquo;s authors kindly shared exactly how they ran GPT-5: the dated gpt-5-2025-08-07 model, its default (medium) reasoning, temperature 1, a 10,000-token output limit, and 32 evenly spaced frames at 640×360. My runs used 1280×720 frames, with four times as many pixels. So I reran GPT-5 with their settings, and three of the newer models with the smaller frames.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Frames at 1280×720</th>
+<th>Frames at 640×360</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini 4 Hydrogen</td>
+<td>58.8%</td>
+<td>58.2%</td>
+</tr>
+<tr>
+<td>GPT-6.1 Terra</td>
+<td>54.0%</td>
+<td>49.5%</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5</td>
+<td>41.0%</td>
+<td>40.4%</td>
+</tr>
+<tr>
+<td>GPT-5, my rerun</td>
+<td></td>
+<td>43.9%</td>
+</tr>
+<tr>
+<td>GPT-5, from the paper</td>
+<td></td>
+<td>46.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>My GPT-5 run came in 2.6 points below the paper&rsquo;s. That&rsquo;s within the normal wobble for a 376-question test, so my setup reproduces theirs closely, and the newer models&rsquo; lead over GPT-5 isn&rsquo;t an artifact of how I ran them.</p>
+<p>Frame size mostly didn&rsquo;t matter, with one exception. Hydrogen and Sonnet each moved by under a point, but Terra dropped 4.5 points. It got 42 questions right only with the bigger frames and 25 only with the smaller ones, a split that would happen by chance about 5% of the time. So Terra may genuinely do better with sharper images, though it would take another run to be sure. Even at the paper&rsquo;s frame size, Terra still beat GPT-5.</p>
+<p>One possible reason only Terra cared: Gemini turns every frame into the same number of tokens whatever its size, so Hydrogen took in about as much either way. Claude and GPT read the smaller frames with about a quarter as many tokens. Sonnet didn&rsquo;t seem to mind, but Terra did.</p>
+<p>The reruns also give a first look at run-to-run noise. Each model changed its answer on about one question in six. For Hydrogen and Sonnet, the gains and losses nearly cancelled out.</p>
+<h2 id="what-this-does-and-doesnt-show">What this does and doesn&rsquo;t show</h2>
+<ul>
+<li><strong>&ldquo;Medium&rdquo; isn&rsquo;t the same everywhere.</strong> As the Sol rerun shows, how long a model thinks matters a lot, and each company&rsquo;s &ldquo;medium&rdquo; allows a very different amount. The medium comparison favors Gemini for that reason. Two of Neon&rsquo;s answers ran out of the 16,000-token budget while still thinking, and count as wrong.</li>
+<li><strong>Close to the paper, not identical.</strong> With the authors&rsquo; settings, my GPT-5 run scored 43.9% to their 46.5%. The main results use larger frames than the paper did. That made little difference for Hydrogen and Sonnet but may have helped Terra (<a href="#matching-the-papers-setup">above</a>).</li>
+<li><strong>Six videos.</strong> 376 questions sounds like a lot, but they all come from six spacewalks, and many of the hour-long windows overlap. Small gaps between models could easily be noise.</li>
+<li><strong>The answers are public.</strong> The benchmark has been online since 2023, and the broadcasts are on YouTube, so a newer model may have seen them in training. A score can&rsquo;t rule that out.</li>
+<li><strong>Mostly one run each.</strong> The frame-size reruns moved Hydrogen and Sonnet by under a point, which is encouraging. But they changed the input too, so they aren&rsquo;t clean repeats, and I can&rsquo;t yet say exactly how much a score moves from run to run.</li>
+</ul>
+<h2 id="how-it-was-run">How it was run</h2>
+<p>Each provider&rsquo;s batch API, at half the normal price. The six medium runs cost about $108 together, the Sol rerun at max about $19, and the four reruns at the paper&rsquo;s settings about $26. Answers like &ldquo;(B)&rdquo; or &ldquo;The answer is B&rdquo; count as B, a rule I fixed before seeing any results.</p>
+<p>That rule mattered for one model. Every model except Sonnet only ever answered with a bare letter. Sonnet usually explained its reasoning first and put the letter on the last line, 270 times out of 376. Counting only bare-letter answers, it would have scored 10.6%. I checked every one of its answers against the letter it actually wrote, and they all matched, so the 41.0% is its real score.</p>
+<p>Google&rsquo;s API also has an image-detail setting. I set it to high, about 1,100 tokens per frame, close to what the other models received.</p>
+<h2 id="next">Next</h2>
+<p>Rerunning Opus and Terra at their highest reasoning settings, to match the Sol rerun. Claude Fable 5.2, GPT-6.2 Astra and Gemini 4 Carbon, the top-priced models from each company. Repeat runs to measure the noise, starting with Terra at both frame sizes. More frames per question. Adding the audio transcript. Then the benchmark&rsquo;s harder task: naming the exact procedure step at a given moment in the video.</p>
+<h2 id="credit">Credit</h2>
+<p>The benchmark is from Zitian Tang, Rohan Myer Krishnan, Zhiqiu Yu and Chen Sun, &ldquo;<a href="https://arxiv.org/abs/2311.18773" target="_blank" rel="noopener">Spacewalk-18: A Benchmark for Multimodal and Long-form Procedural Video Understanding in Novel Domains</a>,&rdquo; WACV 2026. More on the <a href="https://brown-palm.github.io/Spacewalk-18/" target="_blank" rel="noopener">project page</a>; the questions and code are on <a href="https://github.com/brown-palm/Spacewalk-18-benchmark" target="_blank" rel="noopener">GitHub</a> under an MIT license. This is an independent rerun, not affiliated with or reviewed by the authors. The footage is NASA&rsquo;s public spacewalk coverage.</p>
+        </div>
+        <footer class="post-foot">
+          <a href="https://www.nathanabramoff.dev/projects/">← All projects</a>
+        </footer>
+      </article>
+    </main>
+    <footer class="footer">
+      <p class="footer-links"><a href="https://www.nathanabramoff.dev/">nathanabramoff.dev</a><span class="sep" aria-hidden="true">///</span><a href="https://github.com/nabramoff/spacewalk-18">GitHub</a></p>
+      <p class="footer-license">This work is licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0 <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt=""><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt=""><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt=""></a></p>
+    </footer>
+  </div>
+</body>
+</html>
