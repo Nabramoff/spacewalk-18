@@ -5,11 +5,14 @@ Anthropic, OpenAI and Google. Live at https://nabramoff.github.io/spacewalk-18/ 
 https://www.nathanabramoff.dev/projects/.
 
 It is one static page: `index.html` (the write-up), `style.css` (the look, the same as the main
-site's project pages), `images/` (the figure), `favicon.svg`. No build step, no scripts.
+site's project pages), `images/` (the figure), `favicon.svg`. No scripts on the page.
 `.nojekyll` tells GitHub Pages to serve the files as they are.
 
-To change the text, edit `index.html` and push to `main`; GitHub Pages republishes within a
-minute or two.
+The text lives in `writeup.md`; `build.py` wraps it in the page and writes `index.html`
+(`python3 build.py`, needs the Python `markdown` package). Edit the markdown, run the script,
+commit both files, push to `main`; GitHub Pages republishes within a minute or two. A small fix
+can also go straight into `index.html`, but then make the same change in `writeup.md` or the
+next build will undo it.
 
 The benchmark is from Zitian Tang, Rohan Myer Krishnan, Zhiqiu Yu and Chen Sun, "Spacewalk-18: A
 Benchmark for Multimodal and Long-form Procedural Video Understanding in Novel Domains," WACV
