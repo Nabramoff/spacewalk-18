@@ -1,31 +1,21 @@
 ---
-title: Testing new AI models on the Spacewalk-18 benchmark
-summary: Rerunning Brown University's Spacewalk-18 video benchmark on six newer models from Anthropic, OpenAI and Google. Can they tell what's happening on an ISS spacewalk?
+title: Benchmarking Frontier Models on Space Environments
+summary: Building on Brown University's Spacewalk-18 video benchmark with new models. Can the best models tell what is happening on an astronaut's spacewalk?
 date: 2026-11-19
 status: building
 ---
 
 ## Why start here
 
-Everything big that has been put together in orbit so far was put together by people. The space station took about forty launches to send up and well over a hundred spacewalks to bolt together, astronauts out on the truss with wrenches, plugging in cables, swapping out whatever broke. Hubble was fixed by hand five times. That's how it has always worked: you launch the pieces, and someone in a suit assembles them.
+Everything big that has been put together in orbit so far was put together by people. The space station took about forty launches and well over a hundred spacewalks to bolt together. Hubble was fixed by hand five times. You launch the pieces, and someone in a suit assembles them.
 
-That won't carry over to what's coming. The structures people are now sketching are a different size altogether. Habitats for more than a handful of crew. Solar farms measured in square kilometers. Data centers in orbit, and eventually telescopes and X-ray observatories far too large to launch in one piece. Nobody is going to assemble a square kilometer of anything on spacewalks. A spacewalk is a six or seven hour shift in a suit older than I am, after years of training, and it can kill you. In 2013 an astronaut nearly drowned inside his own helmet when the cooling water leaked. And every hour an astronaut spends outside costs a fortune.
+That won't carry over to what's coming: habitats for more than a handful of crew, solar farms measured in square kilometers, data centers in orbit, telescopes too large to launch in one piece. A spacewalk is a six-hour shift in a suit older than I am, it can kill you, and every hour outside costs a fortune. If we want the sci-fi version of space, robots have to do most of the building.
 
-If we want the sci-fi version of space, the one with big things in it, robots have to do most of the building.
+Nobody has done that yet, and it's hard in ways Earth robotics isn't. Today's orbital robots are driven by human operators. That works in low orbit; at the Moon the signal takes two and a half seconds to go round, at Mars minutes, so farther out a robot has to decide things on its own. There's almost no data, because almost nothing has happened out there. And the physics is different: reach for something and the body you're bolted to drifts the other way. I built a small [simulator of exactly this](https://nabramoff.github.io/orbital-assembly-sim/), and it's strange how fast your intuitions fall apart.
 
-The catch is that nobody has done this yet, and it's hard in ways Earth robotics isn't. Start with the delay. The robots in orbit today, Canadarm2 and Dextre on the station, are driven by operators and move slowly on purpose. From the ground that works in low orbit, where the signal takes a fraction of a second, though it drops in and out. At the Moon the round trip is about two and a half seconds. At Mars it's minutes. Past low orbit you can't joystick a robot. It has to decide things on its own.
+So where do you start? The first job of any robot is knowing what it's looking at: which step of the procedure is this, is that a handrail or a foot restraint. If a model can't tell what's happening in footage of a spacewalk, nothing built on top of it will work. Hundreds of hours of that footage exist, because NASA broadcasts every spacewalk, helmet cameras included. Eventually it might help teach robots the work. The first question is simpler: do today's models even understand it?
 
-Then there's the data. Robot learning on Earth runs on enormous piles of video of robots and people doing things. For orbit there is almost nothing, because almost nothing has happened out there yet. Nobody has trained a robotics model for space. There isn't a good one for Earth either, but at least Earth has data.
-
-And the physics is different. Nothing stays put. When an arm reaches for something, the body it's bolted to drifts the other way. There's no floor to brace against, and once you let go of a part, nothing holds it. I built a small [simulator of exactly this](https://nabramoff.github.io/orbital-assembly-sim/), and it's strange how fast your intuitions fall apart in it. Some of it might turn out easier, though. No wind, no dust, no weight to fight. A part you leave floating is still roughly where you left it.
-
-So where do you start? Before anyone trains a model to do work in orbit, it's worth knowing what today's models already understand about it. And the first job of any robot is knowing what it's looking at. Which step of the procedure is this? Is that a handrail or a foot restraint? Planning and grasping sit on top of that. If a model can't tell what's happening in footage of a spacewalk, nothing built on top of it will work either.
-
-Hundreds of hours of that footage exist, because NASA broadcasts every spacewalk, helmet cameras included. It's the closest thing there is to a record of work being done in orbit. Which is why I started with a benchmark built on it.
-
-Eventually I want to know whether this video could help teach robots to do the same work. That's a long way off. The first question is simpler: do current AI models even understand what's happening in the footage?
-
-[Spacewalk-18](https://brown-palm.github.io/Spacewalk-18/) was built for exactly that question by Zitian Tang, Rohan Myer Krishnan, Zhiqiu Yu and Chen Sun at Brown University ([paper](https://arxiv.org/abs/2311.18773), WACV 2026). It's 18 NASA spacewalk broadcasts from 2019 to 2023, annotated step by step, with tasks and a public scoring script. The benchmark, the questions and the answer key are all their work. Their paper tested GPT-5. All I did was run the same test on six newer models: a higher-priced and a lower-priced model from each of Anthropic, OpenAI and Google.
+[Spacewalk-18](https://brown-palm.github.io/Spacewalk-18/) was built for exactly that question by Zitian Tang, Rohan Myer Krishnan, Zhiqiu Yu and Chen Sun at Brown University ([paper](https://arxiv.org/abs/2311.18773), WACV 2026): 18 NASA spacewalk broadcasts, annotated step by step, with a public scoring script. The benchmark, the questions and the answer key are all theirs. Their paper tested GPT-5; I ran the same test on six newer models, a higher-priced and a lower-priced one from each of Anthropic, OpenAI and Google.
 
 ## The test
 
@@ -120,6 +110,31 @@ One possible reason only Terra cared: Gemini turns every frame into the same num
 
 The reruns also give a first look at run-to-run noise. Each model changed its answer on about one question in six. For Hydrogen and Sonnet, the gains and losses nearly cancelled out.
 
+## Fine-tuning a small model
+
+Everything above is a big commercial model reached over the internet. I also wanted to see what a small open model could do, and whether it could learn the task. I used Qwen3-VL 8B, Alibaba's open vision model, compressed to 4-bit so it runs for free on my laptop, a Mac with 24 GB of memory. Out of the box, with the paper's 640×360 frames, it scored 34.0%. That's above guessing but well below every model in the table.
+
+The benchmark comes with an official split of its 18 broadcasts: 10 for training, 2 for checking and 6 for the test. Test questions only come from the test broadcasts, and the step-by-step labels for the other 12 are public. So I wrote a script that turns those labels into new practice questions, worded exactly like the test's, and checks every answer a second way. That gave 2,371 training questions from 9 of the 10 training broadcasts (YouTube's bot check blocked the last one) and 300 checking questions. They cover three of the five question types. "At a given location" needs place names that aren't in the public labels, so the model never practiced those.
+
+I trained a LoRA, a small add-on that changes how the model answers without retraining the whole thing. Each attempt took about a night on the laptop. The first one learned too fast and collapsed into answering "A" to almost everything. It scored 29.3% on the checking questions, worse than not training at all. To make sure the setup itself wasn't broken, I had it memorize 16 questions, and it got 13 of them back. The second attempt learned ten times more gently and scored 46.3% on the checking questions, against 41.3% untrained. I picked which version to test using only the checking questions, then ran the test once.
+
+| Question type | Qs | Untrained | Fine-tuned |
+|---|---|---|---|
+| Before or after another task | 120 | 41% | 33% |
+| At a given location (never practiced) | 105 | 30% | 32% |
+| When a task happened | 67 | 42% | 57% |
+| Order of tasks | 57 | 25% | 32% |
+| Other | 27 | 22% | 26% |
+| All questions | 376 | 34.0% | 36.4% |
+
+Overall it went from 34.0% to 36.4%. It got 39 questions right that the untrained model missed, and missed 30 that the untrained model got right. A split like that happens by chance about a third of the time, so this isn't a clear improvement. The breakdown is more interesting. The biggest gain was on when a task happened, up 15 points. Location questions barely moved, which makes sense since it never practiced them. And before-or-after questions got worse, from 41% to 33%, even though they hadn't moved on the checking questions.
+
+That drop comes down to which letters it picks. The right answers are spread evenly across A to D, but the untrained model hardly ever says D: 9 times in the 120 before-or-after questions, when D was right 33 times. Training made this worse. The fine-tuned model also mostly stopped saying B, 12 times instead of 32. On questions where B was right, its score fell from 63% to 30%, which on its own is more than the whole drop. The same thing happened on the checking questions, but gains on A and C happened to cancel it out there. My practice questions had their answers spread evenly across the four letters, so training seems to have amplified a habit the model already had.
+
+Looking closer also showed my practice questions were easier than the real ones. In about two-thirds of my training questions, all three wrong choices are tasks that never appear in that hour, so a model can rule them out just by noticing they're missing. In the test that's true of only a quarter of the questions. In 51 of the 120, all three wrong choices do happen in that hour, and you have to actually get the order right. The letter habit is enough to explain this drop on its own, but it means the practice taught an easier version of the question than the test asks.
+
+So a night of practice on a laptop nudged a small model up a couple of points, with real gains on some question types and a real loss on another. It's one run, and the training was interrupted once and restarted from its halfway point. The next attempt should show each practice question with its choices shuffled into several orders, so the model can't lean on letters, and draw the wrong choices from tasks in the same hour.
+
 ## What this does and doesn't show
 
 Medium isn't medium everywhere. As the Sol rerun shows, how long a model thinks matters a lot, and each company's medium allows a very different amount, so the medium comparison favors Gemini. Two of Neon's answers ran out of the 16,000-token budget while still thinking, and count as wrong.
@@ -143,6 +158,8 @@ Google's API also has an image-detail setting. I set it to high, about 1,100 tok
 ## Next
 
 Rerunning Opus and Terra at their highest reasoning settings, to match the Sol rerun. Claude Fable 5.2, GPT-6.2 Astra and Gemini 4 Carbon, the top-priced models from each company. Repeat runs to measure the noise, starting with Terra at both frame sizes. More frames per question. Adding the audio transcript. Then the benchmark's harder task: naming the exact procedure step at a given moment in the video.
+
+For the small model: a second round of fine-tuning with shuffled choices and harder wrong answers, and a repeat test run to see how much its score moves on its own.
 
 ## Credit
 

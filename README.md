@@ -1,4 +1,4 @@
-# Testing new AI models on the Spacewalk-18 benchmark
+# Benchmarking Frontier Models on Space Environments
 
 A write-up: rerunning Brown University's Spacewalk-18 video benchmark on six newer models from
 Anthropic, OpenAI and Google. Live at https://nabramoff.github.io/spacewalk-18/ and listed on
